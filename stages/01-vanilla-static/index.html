@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>我的个人博客（Stage 1 原生版）</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <h1>我的个人博客</h1>
+      <span class="badge">Stage 1 · 原生 HTML/CSS/JS</span>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <h2>文章列表</h2>
+          <button id="new-post-btn" type="button">+ 新建</button>
+        </div>
+        <ul id="post-list" class="post-list"></ul>
+      </aside>
+
+      <section class="editor">
+        <input id="post-title" type="text" placeholder="输入文章标题..." />
+        <textarea id="post-content" placeholder="在这里写下你的想法或笔记..."></textarea>
+        <div class="actions">
+          <button id="save-btn" type="button" class="primary">保存文章</button>
+          <button id="delete-btn" type="button" class="danger">删除</button>
+          <span id="status-msg" class="status"></span>
+        </div>
+      </section>
+    </main>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
