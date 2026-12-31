@@ -1,0 +1,47 @@
+# Stage 8 启用：配置好 GitHub Secrets 后重命名为 deploy.yml
+name: Build and Deploy Blog
+
+on:
+  push:
+    branches: ["main"]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Build static Next.js export
+        env:
+          NEXT_PUBLIC_API_BASE_URL: ""
+        run: |
+          cd frontend
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Configure SSH deploy key
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "${{ secrets.DEPLOY_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Sync frontend out/ and backend code
+        run: |
+          rsync -avz --delete -e "ssh -i ~/.ssh/deploy_key" frontend/out/ "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:/var/www/blog-web/"
+          rsync -avz --delete --exclude '.venv' --exclude '.env' --exclude 'data/' --exclude '__pycache__' -e "ssh -i ~/.ssh/deploy_key" backend/ "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}:/srv/blog-app/backend/"
+
+      - name: Sync Python deps with uv and restart backend
+        run: |
+          ssh -i ~/.ssh/deploy_key "${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}" \
+            "cd /srv/blog-app/backend && ~/.local/bin/uv sync --frozen --no-dev && sudo systemctl restart notes-backend && curl -fsS http://127.0.0.1:8000/api/health"

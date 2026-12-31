@@ -1,0 +1,51 @@
+# --- Secrets & Keys (NEVER COMMIT) ---
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+*.ppk
+.env
+.env.*
+!.env.example
+
+# --- Local Databases & Runtime Data ---
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+backend/data/*
+!backend/data/.gitkeep
+
+# --- Python / uv ---
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# --- Node / Vite / Next.js ---
+node_modules/
+.next/
+out/
+dist/
+.pnpm-store/
+*.tsbuildinfo
+next-env.d.ts
+
+# --- Logs & OS / Editor ---
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- Generated Deploy / Backup Files ---
+backups/
+*.sql.gz
+*.tar.gz

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Stage 8 启用：配合 crontab 每日自动备份并保留最近 7 天
+BACKUP_DIR="/srv/blog-app/backups"
+mkdir -p "$BACKUP_DIR"
+STAMP="$(date +%Y%m%d-%H%M%S)"
+
+# SQLite 在线安全备份示例（PostgreSQL 阶段改为 pg_dump）
+# sqlite3 /srv/blog-app/backend/data/blog.db ".backup '${BACKUP_DIR}/blog-${STAMP}.db'"
+find "$BACKUP_DIR" -type f -mtime +7 -delete
+echo "Backup script template ready."

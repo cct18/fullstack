@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Stage 8 启用前请复制为 deploy.sh 并确认目标主机别名（如 notes-vm）
+REMOTE_HOST="notes-vm"
+REMOTE_WEB="/var/www/blog-web"
+REMOTE_BACKEND="/srv/blog-app/backend"
+
+echo "1) Building Next.js static export locally..."
+(cd frontend && pnpm build)
+
+echo "2) Syncing static out/ to server..."
+rsync -avz --delete frontend/out/ "${REMOTE_HOST}:${REMOTE_WEB}/"
+
+echo "3) Syncing backend code (excluding .env and data/)..."
+rsync -avz --delete \
+  --exclude '.venv' \
+  --exclude '.env' \
+  --exclude 'data/' \
+  --exclude '__pycache__' \
+  backend/ "${REMOTE_HOST}:${REMOTE_BACKEND}/"
+
+echo "4) Installing locked deps with uv and restarting service..."
+ssh "${REMOTE_HOST}" "cd ${REMOTE_BACKEND} && ~/.local/bin/uv sync --frozen --no-dev && sudo systemctl restart notes-backend && curl -fsS http://127.0.0.1:8000/api/health"
+echo "Done."
